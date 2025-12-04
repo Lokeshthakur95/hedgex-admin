@@ -1,0 +1,138 @@
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registration Successful</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family:
+                Arial, Helvetica, sans-serif;
+        }
+
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #F0E9E9;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 600px;
+            background-color: #fff;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .title-container {
+            background-color: #000;
+            padding: 1rem;
+            margin-bottom:
+                2rem;
+        }
+
+        .title-container img {
+            width: 150px;
+            height: auto;
+        }
+
+        .body-container h2 {
+            font-size: 24px;
+            color: #555;
+            margin-bottom: 1rem;
+        }
+
+        .body-container p {
+            font-size: 16px;
+            color: #777;
+            margin-bottom: 1rem;
+        }
+
+        .body-container .details {
+            font-size: 18px;
+            font-weight: bold;
+            color:
+                #000;
+            background-color: #f3f3f3;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 5px;
+            margin: 1rem 0;
+        }
+
+        .footer-container hr {
+            height:
+                2px;
+            background-color: black;
+            border: none;
+            margin: 1rem 0;
+        }
+
+        .footer-container span {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .footer-container .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            width: fit-content;
+            margin: 1rem auto;
+        }
+
+        .footer-container .social-icons img {
+            width: 30px;
+            height: 30px;
+        }
+
+        .footer-container .copyright {
+            font-size: 12px;
+            color: #777;
+            margin-top:
+                1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <div class="container">
+            <div class="title-container">
+                <img src="cid:logoLight" alt="Hedgex" />
+            </div>
+            <div class="body-container">
+                <h1>Thank you for contacting us {{data?.name}}!</h1>
+                <p>Your message has been received and a member of our team will be in touch shortly.</p>
+                <p><em>Your message:</em></p>
+                <blockquote>{{data.message}}</blockquote>
+                <p>Best regards,<br>The Hedgex Team</p>
+
+            </div>
+            <div class="footer-container">
+                <hr />
+                <span>Stay connected!</span>
+                <div class="social-icons">
+                    <a href="https://www.facebook.com/hedgex.dex"><img src="cid:facebook" alt="Facebook" /></a>
+                    <a href="https://www.instagram.com/hedge_dex/#"><img src="cid:insta" alt="Instagram" /></a>
+                    <a href="https://t.me/cryptohedge"><img src="cid:telegram" alt="Telegram" /></a>
+                    <a href="https://www.youtube.com/@hedgexdex"><img src="cid:youtube" alt="Youtube" /></a>
+                    <a href="https://discord.com/users/hedgexdex"><img src="cid:discord" alt="Discord" /></a>
+                    <a href="https://x.com/hedgex_io?s=21&t=uk36TEU4hlAI2gNHAzA8Bw"><img src="cid:twitter"
+                            alt="Twitter" /></a>
+                </div>
+                <p class="copyright">&copy; 2025 Hedgex. All Rights Reserved.</p>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

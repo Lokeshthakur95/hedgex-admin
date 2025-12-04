@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+
+  hedex_backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_ENV: Production
+    image: hedex-backend:v2.0
+    env_file:
+      - ./config/env/dev.env
+    environment:
+      - NODE_ENV=development
+      - MONGO_URI=mongodb://hedex_mongo:27017/hedgex
+    volumes:
+      - ./app:/usr/src/app/app
+      - ./config:/usr/src/app/config:ro
+      - ./index.js:/usr/src/app/index.js:ro
+    ports:
+      - "8100:8100"
+    depends_on:
+      - hedex_mongo
+    restart: unless-stopped
+
+  hedex_mongo:
+    image: mongo:latest  # updated to latest stable MongoDB
+    restart: unless-stopped
+    volumes:
+      - hedex_mongo_data:/data/db
+
+  hedex_mongo_express:
+    image: mongo-express:latest  # updated to latest stable mongo-express
+    restart: unless-stopped
+    ports:
+      - "9650:8081"
+    depends_on:
+      - hedex_mongo
+    environment:
+      ME_CONFIG_MONGODB_SERVER: hedex_mongo
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin123
+
+volumes:
+  hedex_mongo_data:
+    driver: local
