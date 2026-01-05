@@ -1,6 +1,7 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const Admin = require('../modals/admin.modal');
+const Order = require('../modals/limit.order.modal');
 const sendEmail = require('../utils/sendEmail');
 const crypto = require('crypto');
 const { OTP_TEMPLATE, LOGIN_TEMPLATE } = require('../utils/constants');
@@ -17,6 +18,7 @@ const {
 } = require('../validators/admin.validator');
 
 const { JWT_SECRET, JWT_EXPIRES_IN } = require('../../config/envs');
+const { ContractMissingDeployDataError } = require('web3');
 
 
 // ----------------------------------------------------
@@ -45,11 +47,11 @@ async function sendOtpEmail(email, purpose) {
     console.log(`🔐 OTP (${purpose}) for ${email}: ${otp}`);
 
     // send OTP email
-      await sendEmail({
+    await sendEmail({
         to: email,
         data: otp,
         template: OTP_TEMPLATE
-      });
+    });
 
     return { status: true };
 }
@@ -75,7 +77,7 @@ async function sendOtpLogin(req, res) {
 
         const validPassword = await bcrypt.compare(password, admin.password);
         if (!validPassword)
-          return res.status(401).json({ message: 'Incorrect password' });
+            return res.status(401).json({ message: 'Incorrect password' });
 
         const response = await sendOtpEmail(email, otpPurpose.LOGIN);
         if (!response.status)
@@ -192,17 +194,17 @@ async function verifyOtpReset(req, res) {
 
 // Reset password
 async function resetPassword(req, res) {
-    
-        let { email, password, confirmPassword } = req.body;
-        if (!email || !password || !confirmPassword) {
-            return res.status(400).json({ message: "Email, password or confirmPassword is missing" });
-        }
 
-        email = email.toLowerCase();
+    let { email, password, confirmPassword } = req.body;
+    if (!email || !password || !confirmPassword) {
+        return res.status(400).json({ message: "Email, password or confirmPassword is missing" });
+    }
 
-        if (password !== confirmPassword) {
-            return res.status(400).json({ message: "Passwords must match" });
-        }
+    email = email.toLowerCase();
+
+    if (password !== confirmPassword) {
+        return res.status(400).json({ message: "Passwords must match" });
+    }
     try {
         const admin = await Admin.findOne({ email }).lean();
         if (!admin) return res.status(404).json({ message: 'Admin not found' });
@@ -213,7 +215,7 @@ async function resetPassword(req, res) {
         if (isSamePassword) {
             return res.status(400).json({ message: "New password must differ from old password" });
         }
-    const pass = await bcrypt.hash(password, 10);
+        const pass = await bcrypt.hash(password, 10);
         const result = await Admin.updateOne(
             { email },
             { $set: { password: pass } }
@@ -266,6 +268,86 @@ async function resendOTP(req, res) {
 
 
 
+async function limitOrderFunctionality(req, res) {
+
+
+    const adminId = req.adminId;
+    const admin = req.admin;
+
+    if (!admin || !adminId) {
+        return res.status(401).json({
+            success: false,
+            message: "Unauthorized: Admin not authenticated"
+        });
+    }
+
+
+    const { symbol, side, price, quantity } = req.body;
+
+    if (!symbol || !side || !price || !quantity) {
+        return res.status(400).json({
+            success: false,
+            message: "All fields are required"
+        });
+    }
+
+    if (side !== "BUY" && side !== "SELL") {
+        return res.status(400).json({
+            success: false,
+            message: "Side must be either 'BUY' or 'SELL'"
+        });
+    }
+
+    if (isNaN(price) || isNaN(quantity) || price <= 0 || quantity <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Price and Quantity must be positive numbers"
+        });
+    }
+
+
+    const priceNum = Number(price);
+    const qtyNum = Number(quantity);
+
+    if (!Number.isFinite(priceNum) || priceNum <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid price"
+        });
+    }
+
+    if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+        return res.status(400).json({
+            success: false,
+            message: "Invalid quantity"
+        });
+    }
+
+
+    try {
+        const order = await Order.create({
+            admin_id: adminId,
+            symbol,
+            side,
+            price: priceNum,
+            quantity: qtyNum
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: " limit order created",
+            data: order
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong while creating limit order",
+        });
+    }
+
+}
+
 
 module.exports = {
     sendOtpLogin,
@@ -273,5 +355,11 @@ module.exports = {
     sendResetPasswordOtp,
     verifyOtpReset,
     resetPassword,
-    resendOTP
+    resendOTP,
+    limitOrderFunctionality,
+
 };
+
+
+
+
