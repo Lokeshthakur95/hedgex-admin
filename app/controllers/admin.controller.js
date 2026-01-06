@@ -349,6 +349,36 @@ async function limitOrderFunctionality(req, res) {
 }
 
 
+
+async function getAdminLimitOrders(req, res) {
+    const adminId = req.adminId;
+    const admin = req.admin;
+
+    if (!admin || !adminId) {
+        return res.status(401).json({
+            success: false,
+            message: "Unauthorized: Admin not authenticated"
+        });
+    }
+
+    try {
+        const orders = await Order.find({ admin_id: adminId })
+            .sort({ createdAt: -1 }); // latest first
+
+        return res.status(200).json({
+            success: true,
+            data: orders
+        });
+
+    } catch (error) {
+        console.error("getAdminLimitOrders error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Something went wrong while fetching limit orders"
+        });
+    }
+}
+
 module.exports = {
     sendOtpLogin,
     verifyOtpLogin,
@@ -357,6 +387,10 @@ module.exports = {
     resetPassword,
     resendOTP,
     limitOrderFunctionality,
+    getAdminLimitOrders,
+
+    
+
 
 };
 

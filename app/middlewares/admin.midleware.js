@@ -13,8 +13,8 @@ async function adminAuth(req, res, next) {
       return res.status(404).json({ message: "Admin not found" });
     }
 
-    req.admin = admin;          // full admin object
-    req.adminId = admin._id;    // shortcut id
+    req.admin = admin;        
+    req.adminId = admin._id;   
 
     next();
   } catch (err) {
