@@ -124,7 +124,7 @@ async function verifyOtpLogin(req, res) {
             return res.status(404).json({ message: 'Admin not found' });
 
         const token = jwt.sign(
-            { id: admin._id },
+            { id: admin._id , role:"admin"},
             JWT_SECRET,
             { expiresIn: JWT_EXPIRES_IN }
         );
